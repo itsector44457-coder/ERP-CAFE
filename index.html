@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Café Aroma ERP — Hotel & Café Management System</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">☕</div>
+      <div>
+        <h1>Café Aroma</h1>
+        <p>HOTEL & CAFÉ ERP</p>
+      </div>
+      <button id="sidebarToggle" class="icon-btn mobile-only">✕</button>
+    </div>
+
+    <div class="sidebar-search">
+      <span>🔍</span><input id="globalSearch" placeholder="Search rooms, guests, items...">
+    </div>
+
+    <nav id="nav">
+      <p class="nav-label">MAIN MENU</p>
+      <button class="nav-item active" data-view="dashboard"><span class="ni">▦</span> Dashboard <span class="badge">Live</span></button>
+      <button class="nav-item" data-view="rooms"><span class="ni">🛏️</span> Rooms & Rent <span id="navRoomCount" class="badge dark">18</span></button>
+      <button class="nav-item" data-view="bookings"><span class="ni">📅</span> Bookings <span id="navBookingCount" class="badge orange">8</span></button>
+      <button class="nav-item" data-view="pos"><span class="ni">🧾</span> Café POS</button>
+      <button class="nav-item" data-view="orders"><span class="ni">🍽️</span> Orders / KOT <span id="navOrderCount" class="badge red">4</span></button>
+
+      <p class="nav-label">MANAGEMENT</p>
+      <button class="nav-item" data-view="guests"><span class="ni">👥</span> Guests</button>
+      <button class="nav-item" data-view="inventory"><span class="ni">📦</span> Inventory <span id="navStockAlert" class="badge red hidden">!</span></button>
+      <button class="nav-item" data-view="staff"><span class="ni">👨‍🍳</span> Staff & HR</button>
+      <button class="nav-item" data-view="billing"><span class="ni">💰</span> Billing & Invoices</button>
+      <button class="nav-item" data-view="reports"><span class="ni">📊</span> Reports</button>
+      <button class="nav-item" data-view="settings"><span class="ni">⚙️</span> Settings</button>
+    </nav>
+
+    <div class="sidebar-card">
+      <div class="sc-head"><span>🏨 Occupancy Today</span><b id="occText">61%</b></div>
+      <div class="progress"><div id="occBar" style="width:61%"></div></div>
+      <p id="occDetail">11 of 18 rooms occupied</p>
+      <button class="btn btn-light btn-sm w-full" onclick="showView('rooms')">View All Rooms →</button>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="avatar">AR</div>
+      <div><b>Admin — Manager</b><p>admin@cafearoma.in</p></div>
+      <span class="dot"></span>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main id="main">
+    <header id="topbar">
+      <button id="menuBtn" class="icon-btn">☰</button>
+      <div class="top-title">
+        <h2 id="pageTitle">Dashboard</h2>
+        <p id="pageSub">Welcome back! Here's what's happening today.</p>
+      </div>
+      <div class="top-actions">
+        <div class="date-pill" id="todayPill">📅 —</div>
+        <button class="btn btn-outline" onclick="exportCSV()">⬇ Export</button>
+        <button class="btn btn-primary" onclick="openQuickAdd()">+ Quick Add</button>
+        <div class="avatar sm">AR</div>
+      </div>
+    </header>
+
+    <div id="content">
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view active">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="grid-2-1">
+          <div class="card">
+            <div class="card-head"><div><h3>Revenue Overview</h3><p>Last 7 days • Rooms + Café</p></div>
+              <select id="revRange" onchange="renderDashboard()"><option>Last 7 Days</option><option>Last 30 Days</option><option>This Month</option></select>
+            </div>
+            <div id="revChart" class="chart-bars"></div>
+            <div class="chart-legend"><span><i class="dot blue"></i> Room Revenue</span><span><i class="dot orange"></i> Café Revenue</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Room Occupancy</h3><span class="pill green">Live</span></div>
+            <div class="donut-wrap">
+              <div class="donut" id="donut"><div class="donut-center"><b id="donutPct">61%</b><span>Occupied</span></div></div>
+              <div class="donut-legend" id="donutLegend"></div>
+            </div>
+            <div class="mini-stats" id="miniStats"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>Recent Bookings</h3><button class="btn btn-ghost btn-sm" onclick="showView('bookings')">View All →</button></div>
+            <div id="recentBookings"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Live Café Orders</h3><button class="btn btn-ghost btn-sm" onclick="showView('orders')">View All →</button></div>
+            <div id="liveOrders"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>⚠️ Alerts & Tasks</h3></div>
+            <div id="alertsList"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Top Selling Café Items</h3></div>
+            <div id="topItems"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROOMS -->
+      <section id="view-rooms" class="view">
+        <div class="toolbar">
+          <div class="filters" id="roomFilters"></div>
+          <div class="toolbar-actions">
+            <select id="roomStatusFilter" onchange="renderRooms()"><option value="">All Status</option><option>Available</option><option>Occupied</option><option>Cleaning</option><option>Maintenance</option><option>Reserved</option></select>
+            <input id="roomSearch" placeholder="🔍 Search room no..." oninput="renderRooms()">
+            <button class="btn btn-outline" onclick="openCategoryModal()">+ Category</button>
+            <button class="btn btn-primary" onclick="openRoomModal()">+ Add Room</button>
+          </div>
+        </div>
+        <div id="categoryCards" class="cat-cards"></div>
+        <div class="view-toggle"><button class="active" onclick="setRoomView('grid',this)">▦ Grid</button><button onclick="setRoomView('table',this)">☰ Table</button></div>
+        <div id="roomsGrid" class="rooms-grid"></div>
+        <div id="roomsTableWrap" class="hidden"><div class="card table-card"><table class="table" id="roomsTable"></table></div></div>
+      </section>
+
+      <!-- BOOKINGS -->
+      <section id="view-bookings" class="view">
+        <div class="toolbar">
+          <div class="filters"><button class="chip active" onclick="filterBookings('all',this)">All</button><button class="chip" onclick="filterBookings('CheckedIn',this)">Checked-In</button><button class="chip" onclick="filterBookings('Confirmed',this)">Confirmed</button><button class="chip" onclick="filterBookings('CheckedOut',this)">Checked-Out</button><button class="chip" onclick="filterBookings('Cancelled',this)">Cancelled</button></div>
+          <div class="toolbar-actions"><input id="bookingSearch" placeholder="🔍 Search guest / room..." oninput="renderBookings()"><button class="btn btn-primary" onclick="openBookingModal()">+ New Booking / Rent Room</button></div>
+        </div>
+        <div class="card table-card"><table class="table" id="bookingsTable"></table></div>
+      </section>
+
+      <!-- POS -->
+      <section id="view-pos" class="view">
+        <div class="pos-layout">
+          <div class="pos-menu">
+            <div class="toolbar"><div class="filters" id="menuFilters"></div><input id="menuSearch" placeholder="🔍 Search item..." oninput="renderPOS()"></div>
+            <div id="menuGrid" class="menu-grid"></div>
+          </div>
+          <div class="pos-cart card">
+            <div class="card-head"><h3>🧾 Current Order</h3><span class="pill orange" id="cartTypePill">Dine-In</span></div>
+            <div class="cart-controls">
+              <label>Order Type</label>
+              <div class="seg" id="orderTypeSeg"><button class="active" data-t="Dine-In">Dine-In</button><button data-t="Takeaway">Takeaway</button><button data-t="Room Service">Room Service</button></div>
+              <div class="row2">
+                <div><label>Table / Room No.</label><input id="cartTable" value="T-04" placeholder="T-04 / 204"></div>
+                <div><label>Customer Name</label><input id="cartCustomer" placeholder="Walk-in Guest"></div>
+              </div>
+            </div>
+            <div id="cartItems" class="cart-items"></div>
+            <div class="cart-summary" id="cartSummary"></div>
+            <button class="btn btn-primary w-full btn-lg" onclick="placeOrder()">Place Order • Print KOT →</button>
+            <button class="btn btn-outline w-full" onclick="clearCart()">Clear Cart</button>
+            <p class="hint">💡 Tip: Room Service orders auto-link to the guest's room bill.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ORDERS -->
+      <section id="view-orders" class="view">
+        <div class="toolbar"><h3 style="margin:0">Kitchen Orders (KOT)</h3><div class="toolbar-actions"><button class="btn btn-outline" onclick="renderOrders()">↻ Refresh</button><button class="btn btn-primary" onclick="showView('pos')">+ New Order</button></div></div>
+        <div id="ordersBoard" class="orders-board"></div>
+      </section>
+
+      <!-- GUESTS -->
+      <section id="view-guests" class="view">
+        <div class="toolbar"><h3 style="margin:0">Guests & Customers</h3><div class="toolbar-actions"><input id="guestSearch" placeholder="🔍 Search guest..." oninput="renderGuests()"><button class="btn btn-primary" onclick="openGuestModal()">+ Add Guest</button></div></div>
+        <div id="guestsGrid" class="guests-grid"></div>
+      </section>
+
+      <!-- INVENTORY -->
+      <section id="view-inventory" class="view">
+        <div class="toolbar"><h3 style="margin:0">Inventory & Stock</h3><div class="toolbar-actions"><input id="invSearch" placeholder="🔍 Search item..." oninput="renderInventory()"><button class="btn btn-primary" onclick="openInventoryModal()">+ Add Item</button></div></div>
+        <div id="invAlerts"></div>
+        <div class="card table-card"><table class="table" id="inventoryTable"></table></div>
+      </section>
+
+      <!-- STAFF -->
+      <section id="view-staff" class="view">
+        <div class="toolbar"><h3 style="margin:0">Staff & HR</h3><div class="toolbar-actions"><button class="btn btn-primary" onclick="openStaffModal()">+ Add Staff</button></div></div>
+        <div id="staffGrid" class="staff-grid"></div>
+      </section>
+
+      <!-- BILLING -->
+      <section id="view-billing" class="view">
+        <div class="toolbar"><h3 style="margin:0">Billing & Invoices</h3><div class="toolbar-actions"><button class="btn btn-primary" onclick="generateInvoice()">+ Generate Invoice</button></div></div>
+        <div class="kpi-grid small" id="billingKpis"></div>
+        <div class="card table-card"><table class="table" id="billingTable"></table></div>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="view-reports" class="view">
+        <div class="toolbar"><h3 style="margin:0">Reports & Analytics</h3><div class="toolbar-actions"><button class="btn btn-outline" onclick="exportCSV()">⬇ Export CSV</button><button class="btn btn-outline" onclick="window.print()">🖨 Print Report</button><button class="btn btn-primary" onclick="exportJSON()">⬇ Backup JSON</button></div></div>
+        <div id="reportsContent"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="view-settings" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>🏷 Room Categories</h3><button class="btn btn-primary btn-sm" onclick="openCategoryModal()">+ Add Category</button></div>
+            <div id="settingsCategories"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>☕ Café Menu Categories</h3><button class="btn btn-primary btn-sm" onclick="openMenuCatModal()">+ Add</button></div>
+            <div id="settingsMenuCats"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head"><h3>🍽 Café Menu Items</h3><button class="btn btn-primary btn-sm" onclick="openMenuItemModal()">+ Add Menu Item</button></div>
+          <div id="menuItemsSettings"></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>🏨 Hotel Profile</h3>
+            <div class="form-grid">
+              <div><label>Hotel / Café Name</label><input id="setHotelName" value="Café Aroma — Hotel & Café"></div>
+              <div><label>GSTIN</label><input id="setGstin" value="23AAKCC1234F1Z5"></div>
+              <div><label>Phone</label><input id="setPhone" value="+91 98765 43210"></div>
+              <div><label>Address</label><input id="setAddress" value="MG Road, Indore, MP 452001"></div>
+              <div><label>Tax % (GST)</label><input id="setTax" type="number" value="12"></div>
+              <div><label>Currency</label><input id="setCurrency" value="₹ INR"></div>
+            </div>
+            <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+          </div>
+          <div class="card">
+            <h3>💾 Demo Data</h3>
+            <p class="muted">All data is stored in your browser (localStorage) for this demo. Reset to restore sample data anytime.</p>
+            <div class="btn-row"><button class="btn btn-outline" onclick="exportJSON()">⬇ Export Backup</button><label class="btn btn-outline" style="cursor:pointer">⬆ Import<input type="file" accept=".json" class="hidden" onchange="importJSON(event)"></label></div>
+            <button class="btn btn-danger w-full" onclick="resetDemo()">↺ Reset Demo Data</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">Café Aroma ERP • Demo System • Hotel + Café + Room Rental • Made for Indore • Data saved locally in browser</footer>
+  </main>
+</div>
+
+<!-- MODALS -->
+<div id="modalOverlay" class="modal-overlay hidden">
+  <div class="modal" id="modalBox">
+    <div class="modal-head"><h3 id="modalTitle">Modal</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<div id="printArea" class="hidden"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
